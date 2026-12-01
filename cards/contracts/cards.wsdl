@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:sch="https://cinema.tn/cards/v1" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="https://cinema.tn/cards/v1" targetNamespace="https://cinema.tn/cards/v1">
+  <wsdl:types>
+    <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" targetNamespace="https://cinema.tn/cards/v1">
+  <xs:element name="getBalanceRequest">
+    <xs:complexType><xs:sequence>
+      <xs:element name="cardId" type="xs:string"/>
+    </xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="getBalanceResponse">
+    <xs:complexType><xs:sequence>
+      <xs:element name="balance" type="xs:decimal"/>
+    </xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="debitRequest">
+    <xs:complexType><xs:sequence>
+      <xs:element name="cardId" type="xs:string"/>
+      <xs:element name="reservationId" type="xs:string"/>
+      <xs:element name="amount" type="xs:decimal"/>
+    </xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="debitResponse">
+    <xs:complexType><xs:sequence>
+      <xs:element name="transactionId" type="xs:string"/>
+      <xs:element name="balance" type="xs:decimal"/>
+    </xs:sequence></xs:complexType>
+  </xs:element>
+</xs:schema>
+  </wsdl:types>
+  <wsdl:message name="debitRequest">
+    <wsdl:part element="tns:debitRequest" name="debitRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getBalanceResponse">
+    <wsdl:part element="tns:getBalanceResponse" name="getBalanceResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="debitResponse">
+    <wsdl:part element="tns:debitResponse" name="debitResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getBalanceRequest">
+    <wsdl:part element="tns:getBalanceRequest" name="getBalanceRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="CardsPort">
+    <wsdl:operation name="debit">
+      <wsdl:input message="tns:debitRequest" name="debitRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:debitResponse" name="debitResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getBalance">
+      <wsdl:input message="tns:getBalanceRequest" name="getBalanceRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:getBalanceResponse" name="getBalanceResponse">
+    </wsdl:output>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="CardsPortSoap11" type="tns:CardsPort">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="debit">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="debitRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="debitResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getBalance">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="getBalanceRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getBalanceResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="CardsPortService">
+    <wsdl:port binding="tns:CardsPortSoap11" name="CardsPortSoap11">
+      <soap:address location="http://cards:8083/ws"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>
+

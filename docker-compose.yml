@@ -1,0 +1,88 @@
+services:
+  seats:
+    build:
+      context: .
+      dockerfile: seats/Dockerfile
+    environment:
+      JDBC_URL: jdbc:h2:file:/data/seats;DB_CLOSE_ON_EXIT=FALSE
+      GRPC_PORT: 9090
+    volumes:
+      - seats-data:/data
+    ports:
+      - "${SEATS_GRPC_HOST_PORT:-9090}:9090"
+    networks: [cinema]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8082/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 25s
+
+  cards:
+    build:
+      context: .
+      dockerfile: cards/Dockerfile
+    environment:
+      JDBC_URL: jdbc:h2:file:/data/cards;DB_CLOSE_ON_EXIT=FALSE
+    volumes:
+      - cards-data:/data
+    ports:
+      - "${CARDS_HOST_PORT:-8083}:8083"
+    networks: [cinema]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8083/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 25s
+
+  reservations:
+    build:
+      context: .
+      dockerfile: reservations/Dockerfile
+    environment:
+      JDBC_URL: jdbc:h2:file:/data/reservations;DB_CLOSE_ON_EXIT=FALSE
+      SEATS_HOST: seats
+      SEATS_GRPC_PORT: 9090
+      CARDS_URL: http://cards:8083/ws
+    volumes:
+      - reservations-data:/data
+    networks: [cinema]
+    depends_on:
+      seats:
+        condition: service_healthy
+      cards:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8081/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 25s
+
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+    environment:
+      RESERVATIONS_URL: http://reservations:8081
+    networks: [cinema]
+    depends_on:
+      reservations:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 25s
+
+networks:
+  cinema:
+
+volumes:
+  seats-data:
+  cards-data:
+  reservations-data:

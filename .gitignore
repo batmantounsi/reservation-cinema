@@ -1,0 +1,9 @@
+target/
+**/target/
+data/
+**/data/
+.idea/
+.vscode/
+*.log
+.env
+prototype-complet.zip

@@ -1,0 +1,24 @@
+server:
+  port: ${PORT:8080}
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      routes:
+        - id: reservations
+          uri: ${RESERVATIONS_URL:http://reservations:8081}
+          predicates:
+            - Path=/api/v1/**
+        - id: openapi
+          uri: ${RESERVATIONS_URL:http://reservations:8081}
+          predicates:
+            - Path=/v3/api-docs/**
+      httpclient:
+        connect-timeout: 3000
+        response-timeout: 35s
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

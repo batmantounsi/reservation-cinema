@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package cinema.seats.v1;
+option java_package = "tn.cinema.seats.proto";
+option java_multiple_files = true;
+
+service SeatService {
+  rpc HoldSeat(HoldSeatRequest) returns (HoldSeatResponse);
+  rpc ConfirmSeat(SeatTokenRequest) returns (SeatState);
+  rpc ReleaseSeat(SeatTokenRequest) returns (SeatState);
+  rpc StreamSeats(ScreeningRequest) returns (stream SeatState);
+  rpc WatchSeats(ScreeningRequest) returns (stream SeatState);
+}
+
+message ScreeningRequest {
+  string screening_id = 1;
+}
+
+message HoldSeatRequest {
+  string screening_id = 1;
+  string seat_label = 2;
+  string reservation_id = 3;
+}
+
+message HoldSeatResponse {
+  string reservation_id = 1;
+  string screening_id = 2;
+  string seat_label = 3;
+}
+
+message SeatTokenRequest {
+  string screening_id = 1;
+  string seat_label = 2;
+  string reservation_id = 3;
+}
+
+message SeatState {
+  string screening_id = 1;
+  string seat_label = 2;
+  enum Status {
+    STATUS_UNSPECIFIED = 0;
+    AVAILABLE = 1;
+    HELD = 2;
+    SOLD = 3;
+  }
+  Status status = 3;
+}

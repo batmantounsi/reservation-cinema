@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="https://cinema.tn/cards/v1"
+           xmlns:tns="https://cinema.tn/cards/v1"
+           elementFormDefault="qualified">
+  <xs:element name="getBalanceRequest">
+    <xs:complexType><xs:sequence>
+      <xs:element name="cardId" type="xs:string"/>
+    </xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="getBalanceResponse">
+    <xs:complexType><xs:sequence>
+      <xs:element name="balance" type="xs:decimal"/>
+    </xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="debitRequest">
+    <xs:complexType><xs:sequence>
+      <xs:element name="cardId" type="xs:string"/>
+      <xs:element name="reservationId" type="xs:string"/>
+      <xs:element name="amount" type="xs:decimal"/>
+    </xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="debitResponse">
+    <xs:complexType><xs:sequence>
+      <xs:element name="transactionId" type="xs:string"/>
+      <xs:element name="balance" type="xs:decimal"/>
+    </xs:sequence></xs:complexType>
+  </xs:element>
+</xs:schema>

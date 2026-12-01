@@ -1,0 +1,18 @@
+server:
+  port: ${PORT:8083}
+spring:
+  application:
+    name: cards
+  datasource:
+    url: ${JDBC_URL:jdbc:h2:file:./data/cards;DB_CLOSE_ON_EXIT=FALSE}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

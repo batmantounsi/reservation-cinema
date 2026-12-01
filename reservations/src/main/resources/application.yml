@@ -1,0 +1,32 @@
+server:
+  port: ${PORT:8081}
+spring:
+  application:
+    name: reservations
+  datasource:
+    url: ${JDBC_URL:jdbc:h2:file:./data/reservations;DB_CLOSE_ON_EXIT=FALSE}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+services:
+  seats:
+    host: ${SEATS_HOST:seats}
+    port: ${SEATS_GRPC_PORT:9090}
+  cards:
+    url: ${CARDS_URL:http://cards:8083/ws}
+resilience4j:
+  circuitbreaker:
+    instances:
+      cards:
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 3
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
