@@ -8,7 +8,7 @@ Ce dépôt contient la structure technique du mini-projet. Les quatre modules Ma
 
 - Le module gateway contient la passerelle API et route les appels /api/v1/** vers le service reservations.
 - Le module reservations contient les chemins REST prévus pour créer et consulter une réservation et pour consulter les sièges. Ces chemins répondent actuellement 501 Not Implemented. Le modèle et le dépôt des réservations sont présents.
-- Le module seats contient le modèle des sièges, le dépôt de données, un serveur gRPC et un contrat .proto versionné. Les RPC sont déclarés dans le contrat, mais le serveur répond encore UNIMPLEMENTED.
+- Le module seats contient le modèle des sièges, le dépôt de données et un serveur gRPC. `HoldSeat`, `ConfirmSeat` et `ReleaseSeat` appliquent des transitions transactionnelles avec verrou pessimiste; `StreamSeats` renvoie un instantané et `WatchSeats` envoie l'instantané initial puis les changements jusqu'à l'annulation du client.
 - Le module cards contient les modèles des cartes et des débits, le contrat XSD et la génération du WSDL. Les deux opérations SOAP sont déclarées; leur logique métier reste à écrire.
 - Chaque service métier possède sa configuration H2. Les quatre services ont un Dockerfile, et Compose définit le réseau, les volumes, les contrôles de santé et l'ordre de démarrage.
 - La commande mvn clean package compile les quatre modules. Le lancement avec Docker Compose n'a pas encore été vérifié.
@@ -42,7 +42,8 @@ Cette commande doit démarrer le socle technique. Les réservations resteront in
 ## Reste à développer et à vérifier
 
 - Implémenter la création et la consultation des réservations REST avec validation, codes HTTP adaptés et gestion centralisée des erreurs.
-- Implémenter les RPC gRPC pour bloquer, confirmer et libérer un siège, ainsi que le flux de disponibilité. Gérer les demandes concurrentes et les statuts gRPC.
+- RPC gRPC seats : `HoldSeat` crée un blocage temporaire de 120 secondes, `ConfirmSeat` transforme le blocage du propriétaire en siège vendu, et `ReleaseSeat` libère un blocage actif du propriétaire. Un autre client ne peut ni confirmer ni libérer un blocage. Les sièges confirmés ne sont pas libérables. Les blocages expirés peuvent être repris; une confirmation après expiration échoue.
+- Les erreurs gRPC sont mappées sur `INVALID_ARGUMENT` (requête incomplète), `NOT_FOUND` (siège absent), `FAILED_PRECONDITION` (transition ou conflit invalide) et `INTERNAL` (erreur inattendue). `StreamSeats` émet les sièges connus triés par libellé puis termine. `WatchSeats` commence par ces sièges, signale les états modifiés toutes les 500 ms et s'arrête à l'annulation du flux. Pour observer un siège, il doit déjà exister dans le stockage.
 - Implémenter la consultation du solde et le débit des cartes en SOAP, avec un débit idempotent et des SOAP Faults pour les erreurs métier.
 - Relier le service reservations aux deux autres services par de vrais appels gRPC et SOAP, avec deadlines, timeouts, circuit breaker et méthode de repli.
 - Ajouter les tests unitaires et au moins un test d'intégration pour chaque style de service. Générer l'OpenAPI final et préparer les scripts curl et grpcurl.

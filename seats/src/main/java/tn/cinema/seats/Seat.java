@@ -44,7 +44,7 @@ public class Seat {
     }
 
     public boolean holdExpired() {
-        return state == State.HELD && holdExpiresAt.isBefore(Instant.now());
+        return state == State.HELD && holdExpiresAt != null && holdExpiresAt.isBefore(Instant.now());
     }
 
     public void confirm() {
