@@ -4,6 +4,7 @@ import org.springframework.ws.server.endpoint.annotation.Endpoint;
 import org.springframework.ws.server.endpoint.annotation.PayloadRoot;
 import org.springframework.ws.server.endpoint.annotation.RequestPayload;
 import org.springframework.ws.server.endpoint.annotation.ResponsePayload;
+import org.springframework.transaction.annotation.Transactional;
 import org.w3c.dom.Element;
 import org.w3c.dom.Document;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -29,6 +30,7 @@ public class CardEndpoint {
 
     @PayloadRoot(namespace = NAMESPACE, localPart = "debitRequest")
     @ResponsePayload
+    @Transactional
     public Element debit(@RequestPayload Element request) {
         String cardId = value(request, "cardId");
         String reservationId = value(request, "reservationId");
@@ -37,16 +39,20 @@ public class CardEndpoint {
         catch (NumberFormatException ex) { throw new IllegalArgumentException("Invalid amount"); }
         if (amount.signum() <= 0) throw new IllegalArgumentException("Amount must be positive");
         Debit previous = debits.findById(reservationId).orElse(null);
-        if (previous != null) {
-            if (!previous.getCardId().equals(cardId) || previous.getAmount().compareTo(amount) != 0)
-                throw new IllegalArgumentException("Idempotency key reused with different details");
-            return response("debitResponse", "transactionId", reservationId, "balance", previous.getBalanceAfter().toPlainString());
-        }
+        if (previous != null) return replay(previous, cardId, amount);
         Card card = cards.findById(cardId).orElseThrow(CardNotFoundException::new);
+        previous = debits.findById(reservationId).orElse(null);
+        if (previous != null) return replay(previous, cardId, amount);
         if (card.getBalance().compareTo(amount) < 0) throw new InsufficientBalanceException();
         card.debit(amount);
         debits.save(new Debit(reservationId, cardId, amount, card.getBalance()));
         return response("debitResponse", "transactionId", reservationId, "balance", card.getBalance().toPlainString());
+    }
+
+    private static Element replay(Debit previous, String cardId, BigDecimal amount) {
+        if (!previous.getCardId().equals(cardId) || previous.getAmount().compareTo(amount) != 0)
+            throw new IllegalArgumentException("Idempotency key reused with different details");
+        return response("debitResponse", "transactionId", previous.getReservationId(), "balance", previous.getBalanceAfter().toPlainString());
     }
 
     private static String value(Element request, String name) {
