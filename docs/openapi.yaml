@@ -1,0 +1,290 @@
+openapi: 3.0.3
+info:
+  title: Cinema Reservations API
+  version: 1.0.0
+  description: REST API exposed by reservations and routed by the gateway.
+servers:
+  - url: http://localhost:8080
+    description: API gateway (Docker Compose default)
+tags:
+  - name: Reservations
+  - name: Screenings
+paths:
+  /api/v1/reservations:
+    post:
+      tags: [Reservations]
+      summary: Create a reservation
+      description: Holds the seat through gRPC, debits the card through SOAP, then confirms the seat. The ticket price is configured by the service and is not supplied by this request.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+            example:
+              screeningId: screening-2026-12-10-20h
+              seatLabel: A12
+              cardId: card-1001
+      responses:
+        '201':
+          description: Reservation confirmed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+              example:
+                id: 12bfb083-9e27-4c01-9b4b-1ce1a9ce68e7
+                screeningId: screening-2026-12-10-20h
+                seatLabel: A12
+                cardId: card-1001
+                amount: 10.00
+                createdAt: '2026-12-07T14:00:00Z'
+                status: CONFIRMED
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          description: Seat or screening not found by the seats service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                timestamp: '2026-12-07T14:00:00Z'
+                status: 404
+                error: Seat could not be held
+        '409':
+          description: Seat cannot be held because it is already held or confirmed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                timestamp: '2026-12-07T14:00:00Z'
+                status: 409
+                error: Seat could not be held
+        '402':
+          description: Card debit failed; the seat hold is released when compensation succeeds
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                timestamp: '2026-12-07T14:00:00Z'
+                status: 402
+                error: Card payment failed; seat hold released
+        '503':
+          description: Seats service unavailable or reservation needs reconciliation after a successful debit and failed seat confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/reservations/{id}:
+    get:
+      tags: [Reservations]
+      summary: Get a reservation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Reservation UUID returned by the create operation
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Reservation found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+        '404':
+          description: Reservation does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                timestamp: '2026-12-07T14:00:00Z'
+                status: 404
+                error: Reservation not found
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/screenings/{id}/seats:
+    get:
+      tags: [Screenings]
+      summary: List the seats and their current states for a screening
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Screening identifier
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        '200':
+          description: Current seat states returned by the gRPC seats service
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ScreeningSeat'
+              example:
+                - screeningId: screening-2026-12-10-20h
+                  seatLabel: A12
+                  status: AVAILABLE
+                - screeningId: screening-2026-12-10-20h
+                  seatLabel: A13
+                  status: HELD
+        '400':
+          description: Screening identifier is blank or rejected as invalid by gRPC
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                timestamp: '2026-12-07T14:00:00Z'
+                status: 400
+                error: Invalid screening identifier
+        '404':
+          description: No seats were found for this screening
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                timestamp: '2026-12-07T14:00:00Z'
+                status: 404
+                error: Screening seats not found
+        '409':
+          description: The gRPC service reports a seat state conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '502':
+          description: Other upstream gRPC error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '503':
+          description: Seats gRPC service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                timestamp: '2026-12-07T14:00:00Z'
+                status: 503
+                error: Seats service is unavailable
+        '504':
+          description: Seats gRPC deadline exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                timestamp: '2026-12-07T14:00:00Z'
+                status: 504
+                error: Seats service request timed out
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  schemas:
+    BookingRequest:
+      type: object
+      required: [screeningId, seatLabel, cardId]
+      properties:
+        screeningId:
+          type: string
+          minLength: 1
+        seatLabel:
+          type: string
+          minLength: 1
+        cardId:
+          type: string
+          minLength: 1
+    Reservation:
+      type: object
+      properties:
+        id:
+          type: string
+        screeningId:
+          type: string
+        seatLabel:
+          type: string
+        cardId:
+          type: string
+        amount:
+          type: number
+          format: decimal
+        createdAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          description: PENDING, CONFIRMED, PAYMENT_FAILED, or PAYMENT_REQUIRES_RECONCILIATION as assigned by the reservation workflow.
+    ScreeningSeat:
+      type: object
+      required: [screeningId, seatLabel, status]
+      properties:
+        screeningId:
+          type: string
+        seatLabel:
+          type: string
+        status:
+          type: string
+          enum: [AVAILABLE, HELD, SOLD]
+    ApiError:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+        error:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+    ValidationError:
+      description: Request validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            timestamp: '2026-12-07T14:00:00Z'
+            status: 400
+            error: Validation failed
+            details:
+              screeningId: must not be blank
+  responses:
+    ValidationError:
+      description: Request validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            timestamp: '2026-12-07T14:00:00Z'
+            status: 400
+            error: Validation failed
+            details:
+              screeningId: must not be blank
+    InternalError:
+      description: Unexpected internal error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            timestamp: '2026-12-07T14:00:00Z'
+            status: 500
+            error: Internal server error
