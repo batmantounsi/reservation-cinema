@@ -41,7 +41,7 @@ Cette commande démarre les services. Le parcours complet nécessite encore l'in
 
 ## Reste à développer et à vérifier
 
-- Ajouter `GET /api/v1/screenings/{id}/seats` en le reliant au flux de places gRPC.
+
 - Mettre à jour OpenAPI et fournir les exemples d'appels REST, gRPC et SOAP.
 - Après l'intégration de ces éléments, vérifier `docker compose up` et démontrer deux demandes simultanées pour F8, un paiement refusé avec libération du siège et une panne simulée.
 - Rédiger le rapport PDF de 8 à 12 pages et préparer la soutenance de 15 minutes et les questions individuelles.
