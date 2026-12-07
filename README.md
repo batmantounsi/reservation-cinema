@@ -42,7 +42,7 @@ Cette commande démarre les services. Le parcours complet nécessite encore l'in
 ## Reste à développer et à vérifier
 
 
-- Mettre à jour OpenAPI et fournir les exemples d'appels REST, gRPC et SOAP.
+
 - Après l'intégration de ces éléments, vérifier `docker compose up` et démontrer deux demandes simultanées pour F8, un paiement refusé avec libération du siège et une panne simulée.
 - Rédiger le rapport PDF de 8 à 12 pages et préparer la soutenance de 15 minutes et les questions individuelles.
 
@@ -57,7 +57,7 @@ Les responsabilités ci-dessous servent de proposition de départ. Chaque membre
 
 ### Souma Zayati
 
-- Mettre à jour la documentation OpenAPI et les exemples de requêtes REST, gRPC et SOAP.
+
 - Préparer une partie du rapport décrivant les contrats, les choix SOAP/gRPC et les difficultés rencontrées.
 
 ### À faire ensemble
