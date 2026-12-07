@@ -10,9 +10,10 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.UUID;
-import java.util.Map;
+import java.util.List;
 import java.math.BigDecimal;
 import io.grpc.StatusRuntimeException;
+import io.grpc.Status;
 import org.springframework.beans.factory.annotation.Value;
 
 @RestController
@@ -84,11 +85,40 @@ public class ReservationController {
         return ResponseEntity.ok(reservation);
     }
 
-    // Consultation des sièges : sera reliée au service gRPC
     @GetMapping("/screenings/{id}/seats")
-    public ResponseEntity<Map<String, String>> seats(@PathVariable String id) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED)
-                .body(Map.of("message", "Seats service not implemented yet"));
+    public ResponseEntity<List<ScreeningSeatResponse>> seats(@PathVariable String id) {
+        if (id == null || id.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Screening identifier is required");
+        }
+        try {
+            List<ScreeningSeatResponse> result = seats.streamSeats(id).stream()
+                    .map(seat -> new ScreeningSeatResponse(
+                            seat.getScreeningId(), seat.getSeatLabel(), seat.getStatus().name()))
+                    .toList();
+            if (result.isEmpty()) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Screening seats not found");
+            }
+            return ResponseEntity.ok(result);
+        } catch (StatusRuntimeException exception) {
+            Status.Code code = exception.getStatus().getCode();
+            HttpStatus status = switch (code) {
+                case INVALID_ARGUMENT -> HttpStatus.BAD_REQUEST;
+                case NOT_FOUND -> HttpStatus.NOT_FOUND;
+                case ALREADY_EXISTS, FAILED_PRECONDITION, ABORTED -> HttpStatus.CONFLICT;
+                case DEADLINE_EXCEEDED -> HttpStatus.GATEWAY_TIMEOUT;
+                case UNAVAILABLE, RESOURCE_EXHAUSTED, CANCELLED -> HttpStatus.SERVICE_UNAVAILABLE;
+                default -> HttpStatus.BAD_GATEWAY;
+            };
+            String message = switch (status) {
+                case BAD_REQUEST -> "Invalid screening identifier";
+                case NOT_FOUND -> "Screening seats not found";
+                case CONFLICT -> "Seat availability could not be read due to a state conflict";
+                case GATEWAY_TIMEOUT -> "Seats service request timed out";
+                case SERVICE_UNAVAILABLE -> "Seats service is unavailable";
+                default -> "Seats service could not complete the request";
+            };
+            throw new ResponseStatusException(status, message);
+        }
     }
 
     public record BookingRequest(
@@ -96,4 +126,6 @@ public class ReservationController {
             @NotBlank String seatLabel,
             @NotBlank String cardId
     ) {}
+
+    public record ScreeningSeatResponse(String screeningId, String seatLabel, String status) {}
 }

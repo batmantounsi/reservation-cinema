@@ -57,7 +57,6 @@ Les responsabilités ci-dessous servent de proposition de départ. Chaque membre
 
 ### Souma Zayati
 
-- Compléter `GET /api/v1/screenings/{id}/seats` avec un client gRPC et ses tests.
 - Mettre à jour la documentation OpenAPI et les exemples de requêtes REST, gRPC et SOAP.
 - Préparer une partie du rapport décrivant les contrats, les choix SOAP/gRPC et les difficultés rencontrées.
 

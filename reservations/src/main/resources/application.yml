@@ -15,6 +15,7 @@ services:
   seats:
     host: ${SEATS_HOST:seats}
     port: ${SEATS_GRPC_PORT:9090}
+    deadline: ${SEATS_GRPC_DEADLINE:2s}
   cards:
     url: ${CARDS_URL:http://cards:8083/ws}
 resilience4j:

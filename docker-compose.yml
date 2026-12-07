@@ -44,6 +44,7 @@ services:
       JDBC_URL: jdbc:h2:file:/data/reservations;DB_CLOSE_ON_EXIT=FALSE
       SEATS_HOST: seats
       SEATS_GRPC_PORT: 9090
+      SEATS_GRPC_DEADLINE: ${SEATS_GRPC_DEADLINE:-2s}
       CARDS_URL: http://cards:8083/ws
     volumes:
       - reservations-data:/data
