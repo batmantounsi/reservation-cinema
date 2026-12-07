@@ -2,12 +2,12 @@
 
 Projet SOA de Mohamed Aziz Battikh et Souma Zayati.
 
-Ce dépôt contient une application SOA de réservation de places de cinéma. Les endpoints REST de réservation et les opérations SOAP de carte sont implémentés. Le parcours complet REST–gRPC–SOAP reste à intégrer.
+Ce dépôt contient une application SOA de réservation de places de cinéma. Les endpoints REST de réservation et les opérations SOAP de carte sont implémentés. Le parcours REST–gRPC–SOAP est en place; la validation complète avec Docker Compose et la démonstration restent à faire.
 
 ## État actuel
 
 - Le module gateway contient la passerelle API et route les appels /api/v1/** vers le service reservations.
-- Le module reservations expose la création (`POST /api/v1/reservations`) et la consultation (`GET /api/v1/reservations/{id}`) des réservations, avec validation des champs et persistance H2. La réservation n'appelle pas encore les services sièges et cartes.
+- Le module reservations expose la création (`POST /api/v1/reservations`) et la consultation (`GET /api/v1/reservations/{id}`) des réservations, avec validation des champs et persistance H2. La création bloque le siège par gRPC, débite la carte par SOAP, puis confirme le siège; en cas de refus du paiement, le blocage est libéré.
 - Le module seats contient le modèle des sièges, le dépôt de données et un serveur gRPC. `HoldSeat`, `ConfirmSeat` et `ReleaseSeat` appliquent des transitions transactionnelles avec verrou pessimiste; `StreamSeats` renvoie un instantané et `WatchSeats` envoie l'instantané initial puis les changements jusqu'à l'annulation du client.
 - Le module cards expose en SOAP la consultation de solde et le débit idempotent par `reservationId`; les faults métier signalent notamment une carte inconnue, un solde insuffisant ou une requête invalide.
 - Chaque service métier possède sa configuration H2. Les quatre services ont un Dockerfile, et Compose définit le réseau, les volumes, les contrôles de santé et l'ordre de démarrage.
@@ -41,10 +41,9 @@ Cette commande démarre les services. Le parcours complet nécessite encore l'in
 
 ## Reste à développer et à vérifier
 
-- Intégrer le parcours de réservation : bloquer un siège avec `HoldSeat`, débiter la carte par SOAP, confirmer avec `ConfirmSeat`, et libérer le siège si le paiement échoue.
 - Ajouter `GET /api/v1/screenings/{id}/seats` en le reliant au flux de places gRPC.
 - Mettre à jour OpenAPI et fournir les exemples d'appels REST, gRPC et SOAP.
-- Vérifier `docker compose up` et démontrer deux demandes simultanées pour F8, un paiement refusé avec libération du siège et une panne simulée.
+- Après l'intégration de ces éléments, vérifier `docker compose up` et démontrer deux demandes simultanées pour F8, un paiement refusé avec libération du siège et une panne simulée.
 - Rédiger le rapport PDF de 8 à 12 pages et préparer la soutenance de 15 minutes et les questions individuelles.
 
 ## Organisation du travail restant
@@ -53,9 +52,8 @@ Les responsabilités ci-dessous servent de proposition de départ. Chaque membre
 
 ### Mohamed Aziz Battikh
 
-- Implémenter l'orchestration REST de la réservation avec les clients gRPC et SOAP, y compris les délais d'attente et la gestion des échecs.
-- Ajouter les tests d'intégration du parcours complet et les scénarios de concurrence et de paiement refusé.
-- Vérifier le démarrage Compose et préparer la démonstration technique.
+- Orchestration REST–gRPC–SOAP implémentée; les tests d'intégration couvrent réservation réussie, siège occupé, paiement refusé et service sièges indisponible.
+- Après les changements de Souma, vérifier ensemble le démarrage Compose et préparer la démonstration technique.
 
 ### Souma Zayati
 
