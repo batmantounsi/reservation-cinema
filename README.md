@@ -52,25 +52,6 @@ La gateway est accessible sur [http://localhost:8080](http://localhost:8080). Le
 3. Exécuter `mvn clean package` sur le dernier état du dépôt et corriger les éventuels échecs.
 4. Rédiger le rapport PDF de 8 à 12 pages et préparer la soutenance de 15 minutes ainsi que les questions individuelles.
 
-## Contributions
-
-### Mohamed Aziz Battikh
-
-- Orchestration REST–gRPC–SOAP et logique de réservation.
-- Vérification Docker et scénarios de démonstration.
-
-### Souma Zayati
-
-- Endpoint REST de consultation des sièges par séance.
-- Documentation OpenAPI et exemples REST, gRPC et SOAP.
-- Tests unitaires et d'intégration de la consultation des sièges.
-- Préparer une partie du rapport sur les contrats, les choix SOAP/gRPC et les difficultés rencontrées.
-
-### À faire ensemble
-
-- Ajouter les données de démonstration et réaliser l'interface web.
-- Relancer les vérifications Maven et Docker, puis finaliser le rapport et la présentation.
-
 ## Contrats et architecture
 
 Le contrat gRPC est défini dans `seats/src/main/proto/seats/v1/seats.proto`. Le schéma SOAP est dans `cards/src/main/resources/cards.xsd`; le WSDL généré est disponible dans `cards/contracts/cards.wsdl`.
