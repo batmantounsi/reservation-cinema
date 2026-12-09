@@ -7,3 +7,6 @@ data/
 *.log
 .env
 prototype-complet.zip
+
+# Keep the downloaded source template local; the adapted frontend and its license are included.
+/movie-theater-website-template-main/

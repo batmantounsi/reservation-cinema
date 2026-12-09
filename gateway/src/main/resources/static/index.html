@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11110f">
+  <meta name="description" content="Consultez les places de la séance de démonstration et réservez votre siège de cinéma.">
+  <title>Billetterie cinéma — Votre séance commence ici</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2d522'/%3E%3Cpath d='M18 16h28v8h5v28H13V24h5zm3 8v7h7v-7zm15 0v7h7v-7zM21 37h22v4H21zm0 8h17v4H21z' fill='%2311110f'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/home.css">
+  <script src="/home.js" defer></script>
+</head>
+<body>
+  <header class="site-nav">
+    <a class="brand" href="/" aria-label="Billetterie cinéma, accueil">
+      <span class="brand__mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span>BILLETTERIE <small>· CINÉMA</small></span>
+    </a>
+    <nav aria-label="Navigation principale"><a href="#parcours">Le parcours</a><a href="#places">Les places</a></nav>
+    <a class="nav-cta" href="/booking.html">Réserver <b aria-hidden="true">↗</b></a>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__copy">
+        <p class="eyebrow"><i></i> PRENEZ PLACE</p>
+        <h1 id="hero-title">LA SALLE<br>EST <em>À VOUS.</em></h1>
+        <p>Parcourez les sièges disponibles et réservez le vôtre. Une demande, trois services, une place confirmée.</p>
+        <div class="hero__actions"><a class="button button--yellow" href="/booking.html">Choisir ma place <b aria-hidden="true">→</b></a><a class="quiet-link" href="#parcours">Découvrir le parcours <span aria-hidden="true">↓</span></a></div>
+        <div class="hero__availability" aria-live="polite"><span class="pulse"></span><span><strong id="hero-open">—</strong> places disponibles</span><i></i><span>Séance <b id="hero-screening">demo-screening</b></span></div>
+      </div>
+      <div class="hero__art" aria-label="Illustration d'une salle et de son plan de sièges">
+        <div class="art__frame">
+          <div class="art__ceiling"></div><div class="art__beam"></div>
+          <div class="art__screen"><span>VOTRE PROCHAIN FILM</span><b>PRENEZ<br>PLACE.</b><i></i></div>
+          <div class="art__seats" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <span class="art__reel art__reel--one"></span><span class="art__reel art__reel--two"></span>
+          <div class="art__caption"><span>PLAN DE SALLE</span><span>REST <b>→</b> gRPC <b>→</b> SOAP</span></div>
+        </div>
+        <div class="art__index">01 / 03</div>
+      </div>
+      <a class="scroll-cue" href="#parcours"><span>FAITES DÉFILER</span><i aria-hidden="true">↓</i></a>
+    </section>
+
+    <section class="story" id="parcours" aria-labelledby="story-title">
+      <div class="story__pin">
+        <div class="story__intro">
+          <p class="eyebrow"><i></i> EN COULISSES</p>
+          <h2 id="story-title">La réservation<br>prend vie <em>en trois actes.</em></h2>
+          <p>Chaque service prend le relais au bon moment pour qu'une seule demande aboutisse à une seule place.</p>
+          <a class="quiet-link" href="/booking.html">Passer à la réservation <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="story__stage">
+          <div class="story__perfs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <article class="story-card story-card--one">
+            <span class="story-card__number">01</span><p class="story-card__overline">LE GUICHET NUMÉRIQUE</p><h3>Votre demande<br>est reçue.</h3><p>La gateway transmet les informations au service de réservation REST.</p><b>REST API <i>↗</i></b>
+          </article>
+          <article class="story-card story-card--two">
+            <span class="story-card__number">02</span><p class="story-card__overline">LE PLAN DE SALLE</p><h3>Le siège est<br>mis de côté.</h3><p>Le service des places vérifie la disponibilité et bloque le siège via gRPC.</p><b>gRPC <i>↗</i></b>
+          </article>
+          <article class="story-card story-card--three">
+            <span class="story-card__number">03</span><p class="story-card__overline">LA CONFIRMATION</p><h3>Le paiement<br>valide la place.</h3><p>Le service des cartes débite par SOAP. Le siège passe alors à confirmé.</p><b>SOAP <i>✓</i></b>
+          </article>
+          <div class="story__counter"><span>LE PARCOURS</span><b id="story-count">01 / 03</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="places" id="places" aria-labelledby="places-title">
+      <div class="places__header">
+        <div><p class="eyebrow"><i></i> LE PLAN DE SALLE</p><h2 id="places-title">Chaque siège<br>a sa <em>couleur.</em></h2></div>
+        <div class="places__summary"><strong id="available-count">—</strong><span>places à choisir</span><small id="total-count">Chargement du plan…</small></div>
+      </div>
+      <div class="map-card">
+        <div class="map-card__top"><span>APERÇU DES PLACES</span><span id="screening-label">DEMO-SCREENING</span></div>
+        <div class="map-screen"><i></i><span>ÉCRAN</span><i></i></div>
+        <div id="mini-seat-map" class="mini-seat-map" role="img" aria-label="Disponibilité des sièges"></div>
+        <div class="map-card__bottom"><p><i class="legend-dot legend-dot--open"></i> Disponible <i class="legend-dot legend-dot--busy"></i> Réservée ou en cours</p><a href="/booking.html">Ouvrir le plan complet <b aria-hidden="true">↗</b></a></div>
+      </div>
+      <p id="map-message" class="map-message" aria-live="polite">Connexion au service des places…</p>
+    </section>
+
+    <section class="last-call">
+      <div class="last-call__mark" aria-hidden="true">✳</div>
+      <p class="eyebrow"><i></i> PRÊT·E À RÉSERVER ?</p>
+      <h2>Votre place<br>vous <em>attend.</em></h2>
+      <a class="button button--dark" href="/booking.html">Voir les sièges <b aria-hidden="true">→</b></a>
+      <div class="last-call__perfs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="brand" href="#top"><span class="brand__mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>BILLETTERIE <small>· CINÉMA</small></span></a>
+    <p>Projet SOA · Réservation de places de cinéma</p>
+    <p class="credit">Design adapté du <a href="https://github.com/8bsite/movie-theater-website-template" target="_blank" rel="noreferrer">template cinéma de 8B</a> · Licence MIT</p>
+  </footer>
+</body>
+</html>

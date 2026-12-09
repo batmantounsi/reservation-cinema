@@ -4,6 +4,7 @@ services:
       context: .
       dockerfile: seats/Dockerfile
     environment:
+      SPRING_PROFILES_ACTIVE: demo
       JDBC_URL: jdbc:h2:file:/data/seats;DB_CLOSE_ON_EXIT=FALSE
       GRPC_PORT: 9090
     volumes:
@@ -23,6 +24,7 @@ services:
       context: .
       dockerfile: cards/Dockerfile
     environment:
+      SPRING_PROFILES_ACTIVE: demo
       JDBC_URL: jdbc:h2:file:/data/cards;DB_CLOSE_ON_EXIT=FALSE
     volumes:
       - cards-data:/data
